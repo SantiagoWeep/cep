@@ -63,6 +63,71 @@ Guardar
 </div>
 
 
+<!-- ORDEN DE MATERIAS DE BOLETINES -->
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-primary text-white py-3">
+    <h5 class="mb-1">
+      <i class="bi bi-sort-numeric-down"></i>
+      Orden de materias de los boletines
+    </h5>
+    <small>
+      Seleccioná un curso y organizá las materias según el libro matriz.
+    </small>
+  </div>
+
+  <div class="card-body">
+
+    <div class="row align-items-end g-3 mb-4">
+      <div class="col-md-4">
+        <label for="cursoOrden" class="form-label fw-semibold">
+          Curso
+        </label>
+
+        <select id="cursoOrden" class="form-select">
+          <% cursos.forEach(curso => { %>
+            <option value="<%= curso.id %>">
+              <%= curso.nombre %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="col-md-8">
+        <div class="alert alert-info mb-0">
+          <i class="bi bi-info-circle"></i>
+          Usá las flechas para cambiar el orden.
+          También podés personalizar el nombre que se imprime
+          sin modificar el nombre original de la materia.
+        </div>
+      </div>
+    </div>
+
+    <div id="estadoOrden" class="text-muted mb-3">
+      Cargando materias...
+    </div>
+
+    <div id="listaOrdenMaterias" class="list-group mb-3">
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <small class="text-muted">
+        Los cambios se guardan únicamente para el curso seleccionado.
+      </small>
+
+      <button
+        type="button"
+        class="btn btn-success"
+        id="guardarOrden"
+        disabled
+      >
+        <i class="bi bi-save"></i>
+        Guardar orden
+      </button>
+    </div>
+
+  </div>
+</div>
+
 <table class="table table-striped table-hover">
 
 <thead class="table-dark">
@@ -123,7 +188,7 @@ onclick="eliminarMateria(<%= materia.id %>)"
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 
 <script>
 
@@ -246,5 +311,270 @@ showConfirmButton:false
 })
 
 }
+
+const selectorCurso = document.getElementById('cursoOrden');
+const listaOrden = document.getElementById('listaOrdenMaterias');
+const estadoOrden = document.getElementById('estadoOrden');
+const botonGuardar = document.getElementById('guardarOrden');
+
+let materiasOrden = [];
+let cargandoOrden = false;
+let guardandoOrden = false;
+let cambiosPendientes = false;
+let cursoActualCargado = selectorCurso.value;
+
+function actualizarBotonGuardar() {
+  botonGuardar.disabled =
+    cargandoOrden ||
+    guardandoOrden ||
+    !cambiosPendientes ||
+    materiasOrden.length === 0;
+}
+
+function marcarCambio() {
+  cambiosPendientes = true;
+  actualizarBotonGuardar();
+}
+
+function dibujarOrden() {
+  listaOrden.replaceChildren();
+
+  materiasOrden.forEach((materia, indice) => {
+    const fila = document.createElement('div');
+
+    fila.className =
+      'list-group-item d-flex align-items-center gap-2 flex-wrap';
+
+    const numero = document.createElement('span');
+    numero.className = 'badge bg-secondary fs-6';
+    numero.style.minWidth = '38px';
+    numero.textContent = indice + 1;
+
+    const datos = document.createElement('div');
+    datos.className = 'flex-grow-1';
+
+    const nombreOriginal = document.createElement('small');
+    nombreOriginal.className = 'text-muted d-block';
+    nombreOriginal.textContent =
+      'Materia original: ' + materia.nombre_original;
+
+    const etiqueta = document.createElement('label');
+    etiqueta.className = 'form-label mb-1';
+    etiqueta.textContent = 'Nombre en el boletín';
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'form-control form-control-sm';
+    input.maxLength = 255;
+    input.value = materia.nombre_mostrar;
+    input.setAttribute(
+      'aria-label',
+      'Nombre visible de ' + materia.nombre_original
+    );
+
+    input.addEventListener('input', () => {
+      materia.nombre_mostrar = input.value;
+      marcarCambio();
+    });
+
+    datos.append(nombreOriginal, etiqueta, input);
+
+    const controles = document.createElement('div');
+    controles.className = 'd-flex gap-1';
+
+    const subir = document.createElement('button');
+    subir.type = 'button';
+    subir.className = 'btn btn-outline-secondary btn-sm';
+    subir.innerHTML = '<i class="bi bi-arrow-up"></i>';
+    subir.title = 'Subir materia';
+    subir.setAttribute('aria-label', 'Subir materia');
+    subir.disabled = indice === 0;
+
+    subir.addEventListener('click', () => {
+      if (indice === 0) return;
+
+      [materiasOrden[indice - 1], materiasOrden[indice]] =
+        [materiasOrden[indice], materiasOrden[indice - 1]];
+
+      marcarCambio();
+      dibujarOrden();
+    });
+
+    const bajar = document.createElement('button');
+    bajar.type = 'button';
+    bajar.className = 'btn btn-outline-secondary btn-sm';
+    bajar.innerHTML = '<i class="bi bi-arrow-down"></i>';
+    bajar.title = 'Bajar materia';
+    bajar.setAttribute('aria-label', 'Bajar materia');
+    bajar.disabled = indice === materiasOrden.length - 1;
+
+    bajar.addEventListener('click', () => {
+      if (indice >= materiasOrden.length - 1) return;
+
+      [materiasOrden[indice], materiasOrden[indice + 1]] =
+        [materiasOrden[indice + 1], materiasOrden[indice]];
+
+      marcarCambio();
+      dibujarOrden();
+    });
+
+    controles.append(subir, bajar);
+    fila.append(numero, datos, controles);
+    listaOrden.appendChild(fila);
+  });
+
+  actualizarBotonGuardar();
+}
+
+async function cargarOrden(forzar = false) {
+  if (cargandoOrden || guardandoOrden) return;
+
+  if (cambiosPendientes && !forzar) {
+    const resultado = await Swal.fire({
+      title: 'Hay cambios sin guardar',
+      text: '¿Querés descartarlos y cargar otro curso?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Descartar cambios',
+      cancelButtonText: 'Seguir editando'
+    });
+
+    if (!resultado.isConfirmed) {
+  selectorCurso.value = cursoActualCargado;
+  return;
+}
+  }
+
+  cargandoOrden = true;
+  cambiosPendientes = false;
+  actualizarBotonGuardar();
+
+  estadoOrden.textContent = 'Cargando materias...';
+  listaOrden.replaceChildren();
+
+  try {
+    
+    const respuesta = await fetch(
+      '/admin/materias/orden/' +
+      encodeURIComponent(selectorCurso.value)
+    );
+
+    const datos = await respuesta.json();
+
+    if (!respuesta.ok) {
+      throw new Error(datos.error || 'No se pudo cargar el orden');
+    }
+materiasOrden = datos.map(materia => ({
+  materia_id: Number(materia.materia_id),
+  nombre_original: materia.nombre_original,
+  nombre_mostrar: materia.nombre_mostrar || materia.nombre_original
+}));
+
+cursoActualCargado = selectorCurso.value;
+
+    if (materiasOrden.length === 0) {
+      estadoOrden.textContent =
+        'Este curso todavía no tiene materias configuradas.';
+    } else {
+      estadoOrden.textContent =
+        materiasOrden.length + ' materias configuradas.';
+    }
+
+    dibujarOrden();
+  } catch (error) {
+    materiasOrden = [];
+    dibujarOrden();
+    estadoOrden.textContent = error.message;
+
+    Swal.fire({
+      icon: 'error',
+      title: 'Error',
+      text: error.message
+    });
+  } finally {
+    cargandoOrden = false;
+    actualizarBotonGuardar();
+  }
+}
+
+async function guardarOrden() {
+  if (guardandoOrden || cargandoOrden || !cambiosPendientes) {
+    return;
+  }
+
+  if (
+    materiasOrden.some(m =>
+      !m.nombre_mostrar.trim() ||
+      m.nombre_mostrar.trim().length > 255
+    )
+  ) {
+    await Swal.fire({
+      icon: 'warning',
+      title: 'Revisá los nombres',
+      text: 'Todas las materias deben tener un nombre de hasta 255 caracteres.'
+    });
+    return;
+  }
+
+  guardandoOrden = true;
+  actualizarBotonGuardar();
+
+  try {
+    const respuesta = await fetch(
+      '/admin/materias/orden/' +
+      encodeURIComponent(selectorCurso.value),
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          items: materiasOrden.map(materia => ({
+            materia_id: materia.materia_id,
+            nombre_mostrar: materia.nombre_mostrar
+          }))
+        })
+      }
+    );
+
+    const datos = await respuesta.json();
+
+    if (!respuesta.ok) {
+      throw new Error(datos.error || 'No se pudo guardar el orden');
+    }
+
+    cambiosPendientes = false;
+
+    await Swal.fire({
+      icon: 'success',
+      title: 'Orden guardado',
+      text: 'La configuración del curso se guardó correctamente.',
+      timer: 1800,
+      showConfirmButton: false
+    });
+
+    estadoOrden.textContent =
+      materiasOrden.length + ' materias configuradas. Cambios guardados.';
+  } catch (error) {
+    Swal.fire({
+      icon: 'error',
+      title: 'No se pudo guardar',
+      text: error.message
+    });
+  } finally {
+    guardandoOrden = false;
+    actualizarBotonGuardar();
+  }
+}
+
+selectorCurso.addEventListener('change', () => {
+  cargarOrden();
+});
+
+botonGuardar.addEventListener('click', guardarOrden);
+
+document.addEventListener('DOMContentLoaded', () => {
+  cargarOrden();
+});
 
 </script>

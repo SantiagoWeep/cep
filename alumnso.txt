@@ -122,3 +122,70 @@ mysql>mysql> select *from cursos;
 |  5 | Quinto  |     5 |
 +----+---------+-------+
 5 rows in set (0.00 sec)
+
+
+primero:
+lengua
+matematica
+geografia
+Historia
+biologia
+Formacion etica
+Portugues (leng extran.)
+ed Fisica
+Ed Artística
+Tecnología
+EDI
+
+segundo:
+
+lengua
+matematica
+geografia
+Historia
+biologia
+Formacion etica
+Portugues (leng extran.)
+ed Fisica
+Ed Artística
+Tecnología
+fisicoquimica
+
+Tercero:
+lengua y literatura 
+matematica 
+Portugues (leng extran.)
+ed Fisica
+Historia
+geografia
+biologia
+fisica
+Ed Artística
+Formacion etica y Ciudadana
+TiCS
+
+Cuarto:
+lengua y literatura 
+matematica
+Portugues (leng extran.)
+ed Fisica
+Ciudadania Y trabajo
+Quimica
+Psicología
+Economia y Gestion y AD. Rural
+Proyecto de gestios socio comunitario (proyecto)
+Agroecología
+Produccion e industria de la granja 
+
+Quinto:
+lengua y literatura
+matematica
+Portugues (leng extran.)
+ed Fisica
+Filosofia
+derecho
+Proyecto de gestios socio comunitario (proyecto)
+Quimica Aplicada
+Higierne y seguridad laboral
+Formacion Profesional Especifica
+Salud y Ambiente
