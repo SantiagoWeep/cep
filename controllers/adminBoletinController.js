@@ -1,6 +1,73 @@
 const db = require('../config/db');
 
 
+
+function numeroONull(valor) {
+  if (valor === null || valor === undefined || valor === '') {
+    return null;
+  }
+
+  const numero = Number(valor);
+  return Number.isFinite(numero) ? numero : null;
+}
+
+function calcularResultadoBoletin(materia) {
+  const t1 = numeroONull(materia.t1);
+  const t2 = numeroONull(materia.t2);
+  const t3 = numeroONull(materia.t3);
+
+  const examenDic = numeroONull(
+    materia.examen_dic ?? materia.nota_diciembre
+  );
+
+  const examenMar = numeroONull(
+    materia.examen_mar ?? materia.nota_marzo
+  );
+
+  // Promedios trimestrales disponibles
+  const trimestres = [t1, t2, t3].filter(n => n !== null);
+
+  const tieneEP = trimestres.some(n => n < 6);
+
+  const promedio = trimestres.length
+    ? trimestres.reduce((total, n) => total + n, 0) / trimestres.length
+    : null;
+
+  // Se requiere recuperación si algún trimestre está desaprobado
+  // o si el promedio general es menor a 6.
+  const necesitaRecuperacion =
+    tieneEP || promedio === null || promedio < 6;
+
+  let notaFinal = promedio;
+  let recupero = false;
+
+  // Primero diciembre; si no aprueba, se considera marzo.
+  if (necesitaRecuperacion) {
+    if (examenDic !== null && examenDic >= 6) {
+      notaFinal = examenDic;
+      recupero = true;
+    } else if (examenMar !== null && examenMar >= 6) {
+      notaFinal = examenMar;
+      recupero = true;
+    }
+  }
+
+  const estado = necesitaRecuperacion && !recupero
+    ? 'EP'
+    : 'APROBADO';
+
+  return {
+    t1,
+    t2,
+    t3,
+    examen_dic: examenDic,
+    examen_mar: examenMar,
+    nota_final: notaFinal,
+    estado
+  };
+}
+
+
 exports.mostrarBoletines = async (req, res) => {
   const ciclo = req.ciclo;
   const cursoFiltro = req.query.curso || '';
@@ -60,15 +127,15 @@ exports.mostrarBoletines = async (req, res) => {
       }
 
       alumnos[r.alumno_id].materias.push({
-        materia: r.materia,
-        t1: r.t1,
-        t2: r.t2,
-        t3: r.t3,
-        examen_dic: r.examen_dic,
-        examen_mar: r.examen_mar,
-        nota_final: r.nota_final,
-        estado: r.estado
-      });
+      materia: r.materia,
+      t1: r.t1,
+      t2: r.t2,
+      t3: r.t3,
+      examen_dic: r.examen_dic,
+      examen_mar: r.examen_mar,
+      nota_final: r.nota_final,
+      estado: r.estado
+    });
     });
 
     const alumnosArray = Object.values(alumnos);
@@ -151,16 +218,12 @@ exports.buscarBoletines = async (req, res) => {
         }
       }
 
-      alumnos[r.alumno_id].materias.push({
-        materia: r.materia,
-        t1: r.t1,
-        t2: r.t2,
-        t3: r.t3,
-        examen_dic: r.examen_dic,
-        examen_mar: r.examen_mar,
-        nota_final: r.nota_final,
-        estado: r.estado
-      });
+        const resultado = calcularResultadoBoletin(r);
+
+    alumnos[r.alumno_id].materias.push({
+      materia: r.materia,
+      ...resultado
+    });
 
     });
 
@@ -220,19 +283,13 @@ exports.imprimirBoletin = async (req, res) => {
   apellido: rows[0].apellido,
   dni: rows[0].dni,
   edad: rows[0].edad,
-  
-
   curso: rows[0].curso,
   ciclo: ciclo,
 
   materias: rows.map(r => ({
-  materia: r.materia_mostrar,
-  t1: r.t1,
-  t2: r.t2,
-  t3: r.t3,
-  nota_final: r.nota_final,
-  estado: r.estado
-}))
+    materia: r.materia_mostrar,
+    ...calcularResultadoBoletin(r)
+  }))
 };
     res.render('admin/imprimir/boletin', {
       alumno,

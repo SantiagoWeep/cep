@@ -91,18 +91,26 @@ No se encontraron boletines
 
 <td><%= m.materia %></td>
 
-<td><%= m.t1 !== null && m.t1 < 6 ? 'EP' : (m.t1 ?? '-') %></td>
-
-<td><%= m.t2 !== null && m.t2 < 6 ? 'EP' : (m.t2 ?? '-') %></td>
-
-<td><%= m.t3 !== null && m.t3 < 6 ? 'EP' : (m.t3 ?? '-') %></td>
+<td>
+  <%= m.t1 !== null ? (m.t1 < 6 ? 'EP' : Number(m.t1).toFixed(2)) : '-' %>
+</td>
 
 <td>
-<% if(m.estado === 'EP'){ %>
-EP
-<% } else { %>
-<%= m.nota_final %>
-<% } %>
+  <%= m.t2 !== null ? (m.t2 < 6 ? 'EP' : Number(m.t2).toFixed(2)) : '-' %>
+</td>
+
+<td>
+  <%= m.t3 !== null ? (m.t3 < 6 ? 'EP' : Number(m.t3).toFixed(2)) : '-' %>
+</td>
+
+<td>
+  <% if (m.estado === 'EP') { %>
+    EP
+  <% } else if (m.nota_final !== null) { %>
+    <%= Number(m.nota_final).toFixed(2) %>
+  <% } else { %>
+    -
+  <% } %>
 </td>
 
 </tr>

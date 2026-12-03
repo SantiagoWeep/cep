@@ -323,41 +323,53 @@ Imprimir
 </tr>
 </thead>
 
+
 <tbody>
 
 <% alumno.materias.forEach(m => { %>
 
 <tr>
 
-<td>
-  <%= m.materia %>
-</td>
+  <td>
+    <%= m.materia %>
+  </td>
 
-<td>
-  <%= m.t1 !== null && m.t1 < 6 ? 'EP' : (m.t1 ?? '-') %>
-</td>
+  <td>
+    <%= m.t1 !== null ? (m.t1 < 6 ? 'EP' : m.t1.toFixed(2)) : '-' %>
+  </td>
 
-<td>
-  <%= m.t2 !== null && m.t2 < 6 ? 'EP' : (m.t2 ?? '-') %>
-</td>
+  <td>
+    <%= m.t2 !== null ? (m.t2 < 6 ? 'EP' : m.t2.toFixed(2)) : '-' %>
+  </td>
 
-<td>
-  <%= m.t3 !== null && m.t3 < 6 ? 'EP' : (m.t3 ?? '-') %>
-</td>
+  <td>
+    <%= m.t3 !== null ? (m.t3 < 6 ? 'EP' : m.t3.toFixed(2)) : '-' %>
+  </td>
 
+  <td>
+    <%= m.examen_dic !== null ? m.examen_dic.toFixed(2) : '-' %>
+  </td>
 
+  <td>
+    <%= m.examen_mar !== null ? m.examen_mar.toFixed(2) : '-' %>
+  </td>
 
+  <td>
+    <% if (m.estado === 'EP') { %>
+      **EP**
+    <% } else if (m.nota_final !== null) { %>
+      <%= m.nota_final.toFixed(2) %>
+    <% } else { %>
+      -
+    <% } %>
+  </td>
 
-<td><%= m.nota_diciembre ?? '-' %></td>
-<td><%= m.nota_marzo ?? '-' %></td>
-<td>
-  <%= '-' %>
-</td>
 </tr>
 
 <% }) %>
 
 </tbody>
+
 
 </table>
 
