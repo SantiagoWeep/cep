@@ -102,36 +102,63 @@ exports.mostrarNotas = async (req, res) => {
         alumnos: Array.from(m.alumnos.values())
           .map(al => {
 
-            const promsTrim = al.notas
-              .map(t => {
-                const valores = Object.values(t.calificaciones).filter(n => n !== null);
-                return valores.length
-                  ? truncar2Decimales(valores.reduce((a, b) => a + b, 0) / valores.length)
-                  : null;
-              })
-              .filter(x => x !== null);
+           
+        const promsTrim = al.notas.map(t => {
+            const valores = Object.values(t.calificaciones)
+                .filter(n => n !== null);
 
-            let final = promsTrim.length > 0
-              ? truncar2Decimales(promsTrim.reduce((a, b) => a + b, 0) / promsTrim.length)
-              : null;
+            return valores.length
+                ? truncar2Decimales(
+                    valores.reduce((a, b) => a + b, 0) / valores.length
+                )
+                : null;
+        });
 
-            const exDic = al.examen_dic !== null ? parseFloat(al.examen_dic) : null;
-            const exMar = al.examen_mar !== null ? parseFloat(al.examen_mar) : null;
+        // Promedio general de los trimestres disponibles
+        const promediosValidos = promsTrim.filter(p => p !== null);
 
-            if ((final === null || final < 6) && exDic !== null && exDic >= 6) final = exDic;
-            else if ((final === null || final < 6) && exMar !== null && exMar >= 6) final = exMar;
+        let final = promediosValidos.length > 0
+            ? truncar2Decimales(
+                promediosValidos.reduce((a, b) => a + b, 0) / promediosValidos.length
+            )
+            : null;
 
-            let estado = 'APROBADO';
+        // Detectar si algún trimestre está desaprobado
+        const tieneEP = promsTrim.some(p => p !== null && p < 6);
 
-            if (final === null || final < 6) {
-              estado = 'EP';
+        const exDic = al.examen_dic !== null ? parseFloat(al.examen_dic) : null;
+        const exMar = al.examen_mar !== null ? parseFloat(al.examen_mar) : null;
+
+        // Recuperación de diciembre o marzo
+        if (tieneEP || final === null || final < 6) {
+            if (exDic !== null && exDic >= 6) {
+                final = exDic;
+            } else if (exMar !== null && exMar >= 6) {
+                final = exMar;
             }
+        }
 
-            return {
-              ...al,
-              promedio_final: final,
-              estado
-            };
+        let estado = 'APROBADO';
+
+        if (tieneEP || final === null || final < 6) {
+            // Si todavía tiene un trimestre desaprobado
+            // y no aprobó la recuperación, permanece en EP.
+            const recupero = (
+                (exDic !== null && exDic >= 6) ||
+                (exMar !== null && exMar >= 6)
+            );
+
+            if (!recupero) {
+                estado = 'EP';
+            }
+        }
+
+        return {
+            ...al,
+            promedio_final: final,
+            estado
+        };
+
           })
           .sort((a, b) => {
             const apA = (a.apellido || '').trim().toLowerCase();
@@ -248,27 +275,56 @@ ORDER BY c.id, m.id, a.apellido, a.nombre, n.trimestre, n.numero
         profesor_apellido: m.profesor_apellido,
         alumnos: Array.from(m.alumnos.values())
           .map(al => {
-            const proms = al.notas.map(t => {
-              const v = Object.values(t.calificaciones).filter(n => n !== null);
-              return v.length ? truncar2Decimales(v.reduce((a,b)=>a+b,0)/v.length) : null;
-            }).filter(x => x !== null);
+            
+          const proms = al.notas.map(t => {
+              const v = Object.values(t.calificaciones)
+                  .filter(n => n !== null);
 
-            let final = proms.length ? truncar2Decimales(proms.reduce((a,b)=>a+b,0)/proms.length) : null;
-            const exD = al.examen_dic; const exM = al.examen_mar;
-            if ((final===null || final<6) && exD>=6) final = exD;
-            else if ((final===null || final<6) && exM>=6) final = exM;
+              return v.length
+                  ? truncar2Decimales(
+                      v.reduce((a, b) => a + b, 0) / v.length
+                  )
+                  : null;
+          });
 
-            let estado = 'APROBADO';
+          const promediosValidos = proms.filter(p => p !== null);
 
-          if (final === null || final < 6) {
-            estado = 'EP';
+          let final = promediosValidos.length
+              ? truncar2Decimales(
+                  promediosValidos.reduce((a, b) => a + b, 0) / promediosValidos.length
+              )
+              : null;
+
+          // Detectar cualquier trimestre desaprobado
+          const tieneEP = proms.some(p => p !== null && p < 6);
+
+          const exD = al.examen_dic !== null ? Number(al.examen_dic) : null;
+          const exM = al.examen_mar !== null ? Number(al.examen_mar) : null;
+
+          // Aplicar recuperatorios
+          if (tieneEP || final === null || final < 6) {
+              if (exD !== null && exD >= 6) {
+                  final = exD;
+              } else if (exM !== null && exM >= 6) {
+                  final = exM;
+              }
           }
 
+          const recupero = (
+              (exD !== null && exD >= 6) ||
+              (exM !== null && exM >= 6)
+          );
+
+          const estado = (
+              (tieneEP || final === null || final < 6) && !recupero
+          ) ? 'EP' : 'APROBADO';
+
           return {
-            ...al,
-            promedio_final: final,
-            estado
+              ...al,
+              promedio_final: final,
+              estado
           };
+
           })
           .sort((a,b) => {
             const aa = (a.apellido||'').toLowerCase();
@@ -338,43 +394,91 @@ exports.imprimirNotas = async (req, res) => {
       }
 
       const al = alumnosMap.get(row.alumno_id);
-      if (row.trimestre >=1 && row.trimestre <=3 && row.numero >=1 && row.numero <=4) {
-        al.notas[row.trimestre-1].calificaciones[row.numero] = row.nota;
+      if (row.trimestre >= 1 && row.trimestre <= 3 && row.numero >= 1 && row.numero <= 4) {
+          al.notas[row.trimestre - 1].calificaciones[row.numero] =
+              row.nota !== null ? Number(row.nota) : null;
       }
+
       if (row.trimestre === 4) {
-        if (row.numero === 1) al.examen_dic = row.nota;
-        if (row.numero === 2) al.examen_mar = row.nota;
+          if (row.numero === 1) {
+              al.examen_dic = row.nota !== null ? Number(row.nota) : null;
+          }
+
+          if (row.numero === 2) {
+              al.examen_mar = row.nota !== null ? Number(row.nota) : null;
+          }
       }
     });
 
     const alumnosOrdenados = Array.from(alumnosMap.values())
-      .map(al => {
-        const proms = al.notas.map(t => {
-  const v = Object.values(t.calificaciones)
-    .filter(n => typeof n === 'number' && !isNaN(n));
+      
+.map(al => {
 
-  return v.length
-    ? truncar2Decimales(v.reduce((a,b)=>a+b,0)/v.length)
-    : null;
+    // Calcular promedio de cada trimestre
+    const promsTrim = al.notas.map(t => {
 
-}).filter(x => typeof x === 'number' && !isNaN(x));
+        const valores = Object.values(t.calificaciones)
+            .filter(n => n !== null && !isNaN(Number(n)))
+            .map(Number);
 
-        let final = proms.length ? truncar2Decimales(proms.reduce((a,b)=>a+b,0)/proms.length) : null;
-        if ((final===null || final<6) && al.examen_dic >=6) final = al.examen_dic;
-        else if ((final===null || final<6) && al.examen_mar >=6) final = al.examen_mar;
+        return valores.length
+            ? truncar2Decimales(
+                valores.reduce((a, b) => a + b, 0) / valores.length
+            )
+            : null;
+    });
 
-              let estado = 'APROBADO';
+    // Detectar si algún trimestre está desaprobado
+    const tieneEP = promsTrim.some(p => p !== null && p < 6);
 
-        if (final === null || final < 6) {
-          estado = 'EP';
+    // Promedios trimestrales disponibles
+    const proms = promsTrim.filter(p => p !== null);
+
+    // Calcular promedio general
+    let final = proms.length
+        ? truncar2Decimales(
+            proms.reduce((a, b) => a + b, 0) / proms.length
+        )
+        : null;
+
+    // Exámenes especiales
+    const exDic = al.examen_dic !== null
+        ? Number(al.examen_dic)
+        : null;
+
+    const exMar = al.examen_mar !== null
+        ? Number(al.examen_mar)
+        : null;
+
+    // Recuperación de trimestres desaprobados
+    if (tieneEP || final === null || final < 6) {
+
+        if (exDic !== null && !isNaN(exDic) && exDic >= 6) {
+            final = exDic;
+
+        } else if (exMar !== null && !isNaN(exMar) && exMar >= 6) {
+            final = exMar;
         }
+    }
 
-         return {
+    // Estado definitivo
+    const recupero = (
+        (exDic !== null && !isNaN(exDic) && exDic >= 6) ||
+        (exMar !== null && !isNaN(exMar) && exMar >= 6)
+    );
+
+    const estado = (
+        (tieneEP || final === null || final < 6) && !recupero
+    ) ? 'EP' : 'APROBADO';
+
+    return {
         ...al,
         promedio_final: final !== null ? Number(final) : null,
         estado
-      };;
-      })
+    };
+})
+
+      
       .sort((a,b) => 
           (a.apellido || '').localeCompare(b.apellido || '', 'es', { sensitivity: 'base' }) || 
           (a.nombre || '').localeCompare(b.nombre || '', 'es', { sensitivity: 'base' })
