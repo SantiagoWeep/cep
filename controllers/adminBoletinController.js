@@ -11,6 +11,7 @@ function numeroONull(valor) {
   return Number.isFinite(numero) ? numero : null;
 }
 
+
 function calcularResultadoBoletin(materia) {
   const t1 = numeroONull(materia.t1);
   const t2 = numeroONull(materia.t2);
@@ -24,37 +25,43 @@ function calcularResultadoBoletin(materia) {
     materia.examen_mar ?? materia.nota_marzo
   );
 
-  // Promedios trimestrales disponibles
-  const trimestres = [t1, t2, t3].filter(n => n !== null);
+  const trimestres = [t1, t2, t3];
 
-  const tieneEP = trimestres.some(n => n < 6);
+  // Los tres trimestres deben tener promedio.
+  const trimestresCompletos = trimestres.every(
+    nota => nota !== null
+  );
 
-  const promedio = trimestres.length
-    ? trimestres.reduce((total, n) => total + n, 0) / trimestres.length
+  // Si falta un trimestre, no se calcula promedio final.
+  const promedio = trimestresCompletos
+    ? trimestres.reduce((total, nota) => total + nota, 0) / 3
     : null;
 
-  // Se requiere recuperación si algún trimestre está desaprobado
-  // o si el promedio general es menor a 6.
-  const necesitaRecuperacion =
-    tieneEP || promedio === null || promedio < 6;
+  const tieneDesaprobado = trimestresCompletos &&
+    trimestres.some(nota => nota < 6);
 
-  let notaFinal = promedio;
+  let notaFinal = null;
   let recupero = false;
 
-  // Primero diciembre; si no aprueba, se considera marzo.
-  if (necesitaRecuperacion) {
+  if (trimestresCompletos && tieneDesaprobado) {
+
     if (examenDic !== null && examenDic >= 6) {
       notaFinal = examenDic;
       recupero = true;
+
     } else if (examenMar !== null && examenMar >= 6) {
       notaFinal = examenMar;
       recupero = true;
     }
+
+  } else if (trimestresCompletos) {
+    notaFinal = Number(promedio.toFixed(2));
   }
 
-  const estado = necesitaRecuperacion && !recupero
-    ? 'EP'
-    : 'APROBADO';
+  const estado =
+    !trimestresCompletos || (tieneDesaprobado && !recupero)
+      ? 'EP'
+      : 'APROBADO';
 
   return {
     t1,
@@ -62,10 +69,14 @@ function calcularResultadoBoletin(materia) {
     t3,
     examen_dic: examenDic,
     examen_mar: examenMar,
+    promedio_trimestres: trimestresCompletos
+      ? Number(promedio.toFixed(2))
+      : null,
     nota_final: notaFinal,
     estado
   };
 }
+
 
 
 
