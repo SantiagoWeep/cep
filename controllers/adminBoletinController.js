@@ -334,6 +334,19 @@ exports.imprimirBoletin = async (req, res) => {
     ...calcularResultadoBoletin(r)
   }))
 };
+
+console.log(
+  'DATOS QUE RECIBE LA IMPRESIÓN:',
+  alumno.materias.map(m => ({
+    materia: m.materia,
+    t1: m.t1,
+    t2: m.t2,
+    t3: m.t3,
+    promedio: m.promedio_trimestres,
+    nota_final: m.nota_final,
+    estado: m.estado
+  }))
+);
     res.render('admin/imprimir/boletin', {
       alumno,
       layout: false
