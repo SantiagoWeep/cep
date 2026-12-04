@@ -451,15 +451,18 @@
 
           <% alumno.notas.forEach(nota => {
 
-            const arr = Object.values(nota.calificaciones)
-              .map(x => Number(x))
-              .filter(x => Number.isFinite(x));
+          const valores = Object.values(nota.calificaciones)
+            .filter(n => n !== null && n !== undefined && n !== '')
+            .map(Number)
+            .filter(Number.isFinite);
 
-            const prom = arr.length
-              ? (arr.reduce((a,b) => a + b, 0) / arr.length)
-              : null;
+          const prom = valores.length
+            ? Math.trunc(
+                (valores.reduce((a, b) => a + b, 0) / valores.length) * 100
+              ) / 100
+            : null;
 
-          %>
+        %>
 
             <td>
 

@@ -414,19 +414,20 @@ exports.imprimirNotas = async (req, res) => {
       
 .map(al => {
 
-    // Calcular promedio de cada trimestre
-    const promsTrim = al.notas.map(t => {
+   // Calcular promedio de cada trimestre
+const promsTrim = al.notas.map(t => {
 
-        const valores = Object.values(t.calificaciones)
-            .filter(n => n !== null && !isNaN(Number(n)))
-            .map(Number);
+    const valores = Object.values(nota.calificaciones)
+    .filter(n => n !== null && n !== undefined && n !== '')
+    .map(Number)
+    .filter(Number.isFinite);
 
-        return valores.length
-            ? truncar2Decimales(
-                valores.reduce((a, b) => a + b, 0) / valores.length
-            )
-            : null;
-    });
+const prom = valores.length
+    ? Math.trunc(
+        (valores.reduce((a, b) => a + b, 0) / valores.length) * 100
+      ) / 100
+    : null;
+});
 
     // Detectar si algún trimestre está desaprobado
     const tieneEP = promsTrim.some(p => p !== null && p < 6);
