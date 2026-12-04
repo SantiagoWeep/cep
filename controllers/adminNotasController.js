@@ -493,6 +493,8 @@ exports.imprimirNotas = async (req, res) => {
 
       const cicloAnio = cicloData.anio;
 
+      
+
    res.render('admin/notas_imprimir', {
   materia: materiaInfo,
   alumnos: alumnosOrdenados,

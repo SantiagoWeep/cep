@@ -1,337 +1,578 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>
-<%= materia.profesor %> - <%= materia.materia %> - <%= materia.curso %>
+  Planilla - <%= materia.materia %> - <%= materia.curso %>
 </title>
 
 <style>
-
-@page{
-  size:A4 portrait;
-  margin:4mm;
-}
-
-*{
-  box-sizing:border-box;
-}
-
-body{
-  font-family:Arial, sans-serif;
-  margin:0;
-  padding:0;
-  color:#000;
-  font-size:9px;
-}
-
-.encabezado{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:8px;
-}
-
-.logo{
-  width:60px;
-  text-align:center;
-}
-
-.logo img{
-  max-width:55px;
-  max-height:55px;
-}
-
-.titulo{
-  flex:1;
-  text-align:center;
-}
-
-.titulo h1{
-  margin:0;
-  font-size:18px;
-}
-
-.titulo h2{
-  margin:2px 0;
-  font-size:12px;
-}
-
-.titulo h3{
-  margin:0;
-  font-size:10px;
-  font-weight:normal;
-}
-
-.datos{
-  margin-bottom:6px;
-  font-size:10px;
-}
-
-.datos div{
-  margin:2px 0;
-}
-
-table{
-  width:100%;
-  border-collapse:collapse;
-  page-break-inside:avoid;
-}
-
-th,
-td{
-  border:1px solid #000;
-  padding:2px;
-  text-align:center;
-  vertical-align:middle;
-}
-
-thead th{
-  background:#eaeaea;
-}
-
-.col-alumno{
-  width:220px;
-  text-align:left;
-  font-size:9px;
-  font-weight:bold;
-}
-
-.nota{
-  width:70px;
-}
-
-.nota-grid{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:1px;
-}
-
-.nota-celda{
-  border:1px solid #aaa;
-  padding:1px;
-  font-size:8px;
-}
-
-.promedio-trimestral{
-  width:40px;
-  font-weight:bold;
-  background:#f3f3f3;
-}
-
-.examen{
-  width:40px;
-}
-
-.promedio-final{
-  width:50px;
-  font-weight:bold;
-  background:#ddd;
-}
-
-.ep{
-  color:#c40000;
-  font-weight:bold;
-}
-
-.no-print{
-  margin-bottom:10px;
-}
-
-@media print{
-
-  .no-print{
-    display:none;
+  @page {
+    size: A4 landscape;
+    margin: 9mm 8mm;
   }
 
-}
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 0;
+    color: #202b38;
+    background: #fff;
+    font-size: 10px;
+  }
+
+  .documento {
+    width: 100%;
+  }
+
+  /* ENCABEZADO INSTITUCIONAL */
+
+  .encabezado {
+    display: grid;
+    grid-template-columns: 75px 1fr 75px;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 3px solid #24466b;
+    margin-bottom: 12px;
+  }
+
+  .logo {
+    width: 75px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo img {
+    max-width: 70px;
+    max-height: 68px;
+    object-fit: contain;
+  }
+
+  .titulo {
+    text-align: center;
+  }
+
+  .titulo .provincia {
+    font-size: 12px;
+    font-weight: 700;
+    color: #45566b;
+    margin: 0 0 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .titulo h1 {
+    font-size: 21px;
+    line-height: 1.2;
+    color: #24466b;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: 1px;
+  }
+
+  .titulo .ciclo {
+    font-size: 12px;
+    color: #4d5d70;
+    margin: 5px 0 0;
+    font-weight: 600;
+  }
+
+  /* DATOS DE LA PLANILLA */
+
+  .datos-planilla {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.4fr;
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+
+  .dato {
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #42678e;
+    border-radius: 4px;
+    padding: 7px 10px;
+    background: #f5f7fa;
+    min-height: 42px;
+  }
+
+  .dato .etiqueta {
+    display: block;
+    font-size: 8px;
+    color: #68778a;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-bottom: 3px;
+  }
+
+  .dato .valor {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #24364b;
+  }
+
+  /* TABLA */
+
+  .tabla-titulo {
+    font-size: 10px;
+    font-weight: 700;
+    color: #344b65;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin: 0 0 6px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .tabla-notas {
+    border: 1px solid #9aa9b9;
+  }
+
+  .tabla-notas th,
+  .tabla-notas td {
+    border: 1px solid #bdc7d2;
+    text-align: center;
+    vertical-align: middle;
+    padding: 4px 3px;
+  }
+
+  .tabla-notas thead th {
+    background: #294b70;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 6px 3px;
+  }
+
+  .tabla-notas thead .subencabezado th {
+    background: #e8edf3;
+    color: #344b65;
+    font-size: 8px;
+    padding: 4px 2px;
+  }
+
+  .tabla-notas .col-alumno {
+    text-align: left;
+    padding-left: 8px;
+    font-weight: 700;
+    font-size: 9px;
+  }
+
+  .tabla-notas tbody tr:nth-child(even) {
+    background: #f0f3f7;
+  }
+
+  .tabla-notas tbody tr:nth-child(odd) {
+    background: #fff;
+  }
+
+  .tabla-notas tbody td {
+    height: 27px;
+    font-size: 9px;
+  }
+
+  .tabla-notas .promedio-trimestral {
+    background: #e8edf3;
+    font-weight: 700;
+    color: #263f5c;
+  }
+
+  .tabla-notas .promedio-final {
+    background: #dce6f0;
+    font-weight: 800;
+    font-size: 10px;
+    color: #183b61;
+  }
+
+  .tabla-notas .examen {
+    font-weight: 600;
+  }
+
+  /* CUATRO NOTAS DENTRO DE CADA TRIMESTRE */
+
+  .nota-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+  }
+
+  .nota-celda {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 17px;
+    border: 1px solid #d4dce5;
+    border-radius: 2px;
+    background: rgba(255,255,255,.75);
+    font-size: 8px;
+    font-weight: 600;
+  }
+
+  .ep {
+    color: #b42318;
+    font-weight: 800;
+  }
+
+  .estado-ep {
+    display: inline-block;
+    color: #b42318;
+    background: #fde8e7;
+    border: 1px solid #efc2bf;
+    border-radius: 3px;
+    padding: 3px 7px;
+    font-weight: 800;
+    letter-spacing: .4px;
+  }
+
+  .pie {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 9px;
+    padding-top: 6px;
+    border-top: 1px solid #cbd5e1;
+    color: #68778a;
+    font-size: 8px;
+  }
+
+  .referencia {
+    margin-top: 8px;
+    font-size: 8px;
+    color: #536273;
+  }
+
+  .referencia strong {
+    color: #b42318;
+  }
+
+  /* CONTROLES DE PANTALLA */
+
+  .barra-acciones {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 12px;
+  }
+
+  .btn-imprimir {
+    border: 0;
+    background: #244f7b;
+    color: white;
+    padding: 9px 17px;
+    border-radius: 5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 13px;
+  }
+
+  .btn-imprimir:hover {
+    background: #183b61;
+  }
+
+  @media screen {
+    body {
+      padding: 18px;
+      background: #e9edf2;
+    }
+
+    .documento {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+      background: white;
+      box-shadow: 0 3px 18px rgba(0,0,0,.09);
+    }
+  }
+
+  /* IMPRESIÓN */
+
+  @media print {
+    html,
+    body {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      background: #fff;
+    }
+
+    .documento {
+      width: 100%;
+      max-width: none;
+      padding: 0;
+      margin: 0;
+      box-shadow: none;
+    }
+
+    .no-print {
+      display: none !important;
+    }
+
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    thead {
+      display: table-header-group;
+    }
+
+    tr {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .encabezado,
+    .datos-planilla {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+  }
 
 </style>
-
 </head>
 
 <body>
 
-<button
-class="no-print"
-onclick="window.print()"
->
-Imprimir
-</button>
-
-<div class="encabezado">
-
-  <div class="logo">
-    <img src="/images/escudo.png" alt="Misiones">
-  </div>
-
-  <div class="titulo">
-
-    <h2>Provincia de Misiones</h2>
-
-    <h1>PLANILLA DE CALIFICACIONES</h1>
-
-    <h3>Ciclo Lectivo <%= ciclo %></h3>
-
-  </div>
-
-  <div class="logo">
-    <img src="/images/logo.jpg" alt="Escuela">
-  </div>
-
+<div class="barra-acciones no-print">
+  <button class="btn-imprimir" onclick="window.print()">
+    Imprimir planilla
+  </button>
 </div>
 
-<div class="datos">
+<div class="documento">
 
-  <div>
-    <strong>Curso:</strong> <%= materia.curso %>
+  <!-- ENCABEZADO INSTITUCIONAL -->
+
+  <header class="encabezado">
+
+    <div class="logo">
+      <img src="/images/escudo.png" alt="Escudo de la Provincia de Misiones">
+    </div>
+
+    <div class="titulo">
+      <p class="provincia">Provincia de Misiones</p>
+      <h1>PLANILLA DE CALIFICACIONES</h1>
+      <p class="ciclo">Ciclo lectivo <%= ciclo %></p>
+    </div>
+
+    <div class="logo">
+      <img src="/images/logo.jpg" alt="Escudo de la institución">
+    </div>
+
+  </header>
+
+  <!-- INFORMACIÓN DE LA PLANILLA -->
+
+  <section class="datos-planilla">
+
+    <div class="dato">
+      <span class="etiqueta">Curso</span>
+      <span class="valor"><%= materia.curso %></span>
+    </div>
+
+    <div class="dato">
+      <span class="etiqueta">Espacio curricular</span>
+      <span class="valor"><%= materia.materia %></span>
+    </div>
+
+    <div class="dato">
+      <span class="etiqueta">Docente responsable</span>
+      <span class="valor"><%= materia.profesor %></span>
+    </div>
+
+  </section>
+
+  <h2 class="tabla-titulo">Registro de calificaciones por alumno</h2>
+
+  <!-- TABLA DE NOTAS -->
+
+  <table class="tabla-notas">
+
+    <colgroup>
+      <col style="width:24%">
+
+      <% for(let i = 0; i < 3; i++) { %>
+        <col style="width:10.5%">
+        <col style="width:6%">
+      <% } %>
+
+      <col style="width:7%">
+      <col style="width:7%">
+      <col style="width:12.5%">
+    </colgroup>
+
+    <thead>
+
+      <tr>
+        <th rowspan="2">Alumno</th>
+
+        <% for(let tri = 1; tri <= 3; tri++) { %>
+          <th colspan="2"> <%= tri %>° TRIMESTRE </th>
+        <% } %>
+
+        <th rowspan="2">Diciembre</th>
+        <th rowspan="2">Marzo</th>
+        <th rowspan="2">Promedio final</th>
+      </tr>
+
+      <tr class="subencabezado">
+
+        <% for(let tri = 1; tri <= 3; tri++) { %>
+          <th>Notas</th>
+          <th>Prom.</th>
+        <% } %>
+
+      </tr>
+
+    </thead>
+
+    <tbody>
+
+      <% alumnos.forEach(alumno => { %>
+
+        <tr>
+
+          <td class="col-alumno">
+            <%= alumno.apellido %>, <%= alumno.nombre %>
+          </td>
+
+          <% alumno.notas.forEach(nota => {
+
+            const arr = Object.values(nota.calificaciones)
+              .map(x => Number(x))
+              .filter(x => Number.isFinite(x));
+
+            const prom = arr.length
+              ? (arr.reduce((a,b) => a + b, 0) / arr.length)
+              : null;
+
+          %>
+
+            <td>
+
+              <div class="nota-grid">
+
+                <% [1,2,3,4].forEach(i => {
+                  const valor = nota.calificaciones[i];
+                %>
+
+                  <div class="nota-celda">
+                    <%= valor !== null && valor !== undefined
+                      ? Number(valor).toFixed(1)
+                      : '-' %>
+                  </div>
+
+                <% }) %>
+
+              </div>
+
+            </td>
+
+            <td class="promedio-trimestral">
+
+              <% if(prom !== null && prom < 6) { %>
+                <span class="ep">
+                  <%= prom.toFixed(2) %>
+                </span>
+              <% } else if(prom !== null) { %>
+                <%= prom.toFixed(2) %>
+              <% } else { %>
+                -
+              <% } %>
+
+            </td>
+
+          <% }) %>
+
+          <td class="examen">
+            <%= alumno.examen_dic !== null
+              ? Number(alumno.examen_dic).toFixed(2)
+              : '-' %>
+          </td>
+
+          <td class="examen">
+            <%= alumno.examen_mar !== null
+              ? Number(alumno.examen_mar).toFixed(2)
+              : '-' %>
+          </td>
+
+          <td class="promedio-final">
+
+            <% if(alumno.estado === 'EP') { %>
+
+              <span class="estado-ep">EP</span>
+
+            <% } else if(alumno.promedio_final !== null) { %>
+
+              <%= Number(alumno.promedio_final).toFixed(2) %>
+
+            <% } else { %>
+
+              -
+
+            <% } %>
+
+          </td>
+
+        </tr>
+
+      <% }) %>
+
+    </tbody>
+
+  </table>
+
+  <div class="referencia">
+    <strong>EP:</strong> En proceso / pendiente de recuperación.
   </div>
 
-  <div>
-    <strong>Materia:</strong> <%= materia.materia %>
-  </div>
-
-  <div>
-    <strong>Profesor:</strong> <%= materia.profesor %>
-  </div>
+  <footer class="pie">
+    <span>Documento de uso institucional</span>
+    <span><%= materia.curso %> · <%= materia.materia %> · Ciclo <%= ciclo %></span>
+  </footer>
 
 </div>
-
-<table>
-
-<thead>
-
-<tr>
-
-<th rowspan="2">Alumno</th>
-
-<% for(let tri=1; tri<=3; tri++){ %>
-<th colspan="2">Trim. <%= tri %></th>
-<% } %>
-
-<th rowspan="2">Dic.</th>
-<th rowspan="2">Mar.</th>
-<th rowspan="2">Final</th>
-
-</tr>
-
-<tr>
-
-<% for(let tri=1; tri<=3; tri++){ %>
-
-<th>Notas</th>
-<th>Prom</th>
-
-<% } %>
-
-</tr>
-
-</thead>
-
-<tbody>
-
-<% alumnos.forEach(alumno => { %>
-
-<tr>
-
-<td class="col-alumno">
-<%= alumno.apellido %>, <%= alumno.nombre %>
-</td>
-
-<% alumno.notas.forEach(nota => {
-
-const arr = Object.values(nota.calificaciones)
-.map(x => parseFloat(x))
-.filter(x => !isNaN(x));
-
-const prom = arr.length
-? (arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(1)
-: '-';
-
-%>
-
-<td class="nota">
-
-<div class="nota-grid">
-
-<% [1,2,3,4].forEach(i => { %>
-
-<div class="nota-celda">
-<%= nota.calificaciones[i] ?? '-' %>
-</div>
-
-<% }) %>
-
-</div>
-
-</td>
-
-<td class="promedio-trimestral">
-
-<% if(prom !== '-' && parseFloat(prom) < 6){ %>
-
-<span class="ep">
-<%= prom %>
-</span>
-
-<% } else { %>
-
-<%= prom %>
-
-<% } %>
-
-</td>
-
-<% }) %>
-
-<td class="examen">
-<%= alumno.examen_dic ?? '-' %>
-</td>
-
-<td class="examen">
-<%= alumno.examen_mar ?? '-' %>
-</td>
-
-<td class="promedio-final">
-
-<% if(alumno.estado === 'EP'){ %>
-
-EP
-
-<% } else if(alumno.promedio_final !== null){ %>
-
-<%= alumno.promedio_final.toFixed(1) %>
-
-<% } else { %>
-
--
-
-<% } %>
-
-</td>
-
-</tr>
-
-<% }) %>
-
-</tbody>
-
-</table>
 
 <script>
+const al = alumnosMap.get(row.alumno_id);
 
-window.onload = () => {
+const trimestre = Number(row.trimestre);
+const numero = Number(row.numero);
 
-  window.print();
+if (
+  trimestre >= 1 &&
+  trimestre <= 3 &&
+  numero >= 1 &&
+  numero <= 4
+) {
+  al.notas[trimestre - 1].calificaciones[numero] =
+    row.nota !== null ? Number(row.nota) : null;
+}
 
-  setTimeout(() => {
-    window.close();
-  }, 300);
+if (trimestre === 4) {
+  if (numero === 1) {
+    al.examen_dic = row.nota !== null ? Number(row.nota) : null;
+  }
 
-};
-
+  if (numero === 2) {
+    al.examen_mar = row.nota !== null ? Number(row.nota) : null;
+  }
+}
 </script>
-
 </body>
 </html>
+
+
