@@ -114,17 +114,19 @@ exports.mostrarNotas = async (req, res) => {
                 : null;
         });
 
-        // Promedio general de los trimestres disponibles
-        const promediosValidos = promsTrim.filter(p => p !== null);
+        
+const trimestresCompletos = promsTrim.every(p => p !== null);
 
-        let final = promediosValidos.length > 0
-            ? truncar2Decimales(
-                promediosValidos.reduce((a, b) => a + b, 0) / promediosValidos.length
-            )
-            : null;
+// Calcular promedio general únicamente si están completos
+let final = trimestresCompletos
+    ? truncar2Decimales(
+        promsTrim.reduce((a, b) => a + b, 0) / 3
+    )
+    : null;
 
         // Detectar si algún trimestre está desaprobado
-        const tieneEP = promsTrim.some(p => p !== null && p < 6);
+        const tieneEP = !trimestresCompletos ||
+    promsTrim.some(p => p !== null && p < 6);
 
         const exDic = al.examen_dic !== null ? parseFloat(al.examen_dic) : null;
         const exMar = al.examen_mar !== null ? parseFloat(al.examen_mar) : null;
@@ -287,16 +289,16 @@ ORDER BY c.id, m.id, a.apellido, a.nombre, n.trimestre, n.numero
                   : null;
           });
 
-          const promediosValidos = proms.filter(p => p !== null);
+          const trimestresCompletos = proms.every(p => p !== null);
 
-          let final = promediosValidos.length
-              ? truncar2Decimales(
-                  promediosValidos.reduce((a, b) => a + b, 0) / promediosValidos.length
-              )
-              : null;
+        let final = trimestresCompletos
+            ? truncar2Decimales(
+                proms.reduce((a, b) => a + b, 0) / 3
+            )
+            : null;
 
-          // Detectar cualquier trimestre desaprobado
-          const tieneEP = proms.some(p => p !== null && p < 6);
+        const tieneEP = !trimestresCompletos ||
+            proms.some(p => p !== null && p < 6);
 
           const exD = al.examen_dic !== null ? Number(al.examen_dic) : null;
           const exM = al.examen_mar !== null ? Number(al.examen_mar) : null;
@@ -432,15 +434,15 @@ const prom = valores.length
     // Detectar si algún trimestre está desaprobado
     const tieneEP = promsTrim.some(p => p !== null && p < 6);
 
-    // Promedios trimestrales disponibles
-    const proms = promsTrim.filter(p => p !== null);
+    // Los tres trimestres deben tener calificación
+const trimestresCompletos = promsTrim.every(p => p !== null);
 
-    // Calcular promedio general
-    let final = proms.length
-        ? truncar2Decimales(
-            proms.reduce((a, b) => a + b, 0) / proms.length
-        )
-        : null;
+// Calcular promedio general únicamente si están completos
+let final = trimestresCompletos
+    ? truncar2Decimales(
+        promsTrim.reduce((a, b) => a + b, 0) / 3
+    )
+    : null;
 
     // Exámenes especiales
     const exDic = al.examen_dic !== null
