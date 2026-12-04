@@ -68,6 +68,38 @@ function calcularResultadoBoletin(materia) {
 }
 
 
+
+function ordenarAlumnos(alumnos) {
+  const comparador = new Intl.Collator('es', {
+    numeric: true,
+    sensitivity: 'base'
+  });
+
+  return alumnos.sort((a, b) => {
+    // Primero: curso
+    const ordenCurso = comparador.compare(a.curso || '', b.curso || '');
+
+    if (ordenCurso !== 0) {
+      return ordenCurso;
+    }
+
+    // Segundo: apellido
+    const ordenApellido = comparador.compare(
+      a.apellido || '',
+      b.apellido || ''
+    );
+
+    if (ordenApellido !== 0) {
+      return ordenApellido;
+    }
+
+    // Tercero: nombre
+    return comparador.compare(a.alumno || '', b.alumno || '');
+  });
+}
+
+
+
 exports.mostrarBoletines = async (req, res) => {
   const ciclo = req.ciclo;
   const cursoFiltro = req.query.curso || '';
@@ -138,7 +170,7 @@ exports.mostrarBoletines = async (req, res) => {
     });
     });
 
-    const alumnosArray = Object.values(alumnos);
+    const alumnosArray = ordenarAlumnos(Object.values(alumnos));
 
     if (req.xhr) {
       return res.render('parciales/boletinesList', {
@@ -228,7 +260,7 @@ exports.buscarBoletines = async (req, res) => {
     });
 
     res.render('parciales/boletinesList',{
-  alumnos:Object.values(alumnos),
+  alumnos: ordenarAlumnos(Object.values(alumnos)),
   layout:false
 });
 

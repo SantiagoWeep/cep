@@ -1,128 +1,165 @@
-<style>
-  .table th, .table td {
-    vertical-align: middle;
-  }
 
-  .table td {
-    font-size: 0.95rem;
-  }
+<% if (!alumnos || alumnos.length === 0) { %>
 
-  .low-score {
-    color: #dc3545; /* rojo Bootstrap */
-    font-weight: bold;
-  }
-
-  h2 {
-    margin-top: 30px;
-    color: #343a40;
-  }
-
-  @media (max-width: 576px) {
-  .table th, .table td {
-    font-size: 0.75rem; /* más chico para que entre */
-    padding: 0.25rem;   /* menos espacio */
-  }
-  h1, h2, h3 {
-    font-size: 15px;
-    margin: 10px;
-  }
-  .table th{
-    font-size: 10px;
-  }
-  main {
-    margin: 2px;
-    padding: 2px;
-  }
-  .contenido-principal {
-    margin: 4px;
-    padding: 4px;
-  }
-
-    .contenido-principal {
-    padding-top: 60px;
-  }
-    
-}
-
-</style>
-
-<% if (alumnos.length === 0) { %>
-
-<div class="alert alert-warning">
-No se encontraron boletines
-</div>
-
-
+  <div class="boletines-vacio">
+    <i class="bi bi-journal-x"></i>
+    <strong>No se encontraron boletines</strong>
+    <p class="mb-0 mt-2">
+      No hay alumnos que coincidan con los criterios de búsqueda.
+    </p>
+  </div>
 
 <% } else { %>
 
-<% alumnos.forEach(a => { %>
+  <div class="boletines-page-header">
+    <h1>
+      <i class="bi bi-journal-text"></i>
+      Boletines de calificaciones
+    </h1>
 
-<h2>
-  Boletín de <%= a.alumno %> <%= a.apellido %>
-  - Curso <%= a.curso %>
+    <p>
+      Consulta de calificaciones por alumno, curso y materia.
+    </p>
+  </div>
 
-  <a
-    href="/admin/boletines/imprimir/boletin/<%= a.id %>"
-    target="_blank"
-    class="btn btn-sm btn-primary"
-  >
-    Imprimir
-  </a>
-</h2>
+  <% alumnos.forEach(a => { %>
 
-<table class="table">
+    <section class="boletin-card">
 
-<thead>
-<tr>
-<th>Materia</th>
-<th>1T</th>
-<th>2T</th>
-<th>3T</th>
-<th>Prom</th>
-</tr>
-</thead>
+      <!-- Encabezado del alumno -->
+      <div class="boletin-card-header">
 
-<tbody>
+        <div class="boletin-alumno-info">
 
-<% a.materias.forEach(m => { %>
+          <h2>
+            <i class="bi bi-person-circle"></i>
+            <%= a.apellido %>, <%= a.alumno %>
+          </h2>
 
-<tr>
+          <p>
+            <i class="bi bi-mortarboard-fill"></i>
+            Curso: <strong><%= a.curso %></strong>
+            <span class="mx-2">|</span>
+            <i class="bi bi-book"></i>
+            <%= a.materias.length %>
+            materias
+          </p>
 
-<td><%= m.materia %></td>
+        </div>
 
-<td>
-  <%= m.t1 !== null ? (m.t1 < 6 ? 'EP' : Number(m.t1).toFixed(2)) : '-' %>
-</td>
+        <a
+          href="/admin/boletines/imprimir/boletin/<%= a.id %>"
+          target="_blank"
+          class="btn btn-primary btn-imprimir-boletin"
+        >
+          <i class="bi bi-printer-fill"></i>
+          Imprimir
+        </a>
 
-<td>
-  <%= m.t2 !== null ? (m.t2 < 6 ? 'EP' : Number(m.t2).toFixed(2)) : '-' %>
-</td>
+      </div>
 
-<td>
-  <%= m.t3 !== null ? (m.t3 < 6 ? 'EP' : Number(m.t3).toFixed(2)) : '-' %>
-</td>
+      <!-- Tabla de calificaciones -->
+      <div class="boletin-card-body">
 
-<td>
-  <% if (m.estado === 'EP') { %>
-    EP
-  <% } else if (m.nota_final !== null) { %>
-    <%= Number(m.nota_final).toFixed(2) %>
-  <% } else { %>
-    -
-  <% } %>
-</td>
+        <h3 class="boletin-subtitulo">
+          <i class="bi bi-clipboard-data"></i>
+          Resumen de calificaciones
+        </h3>
 
-</tr>
+        <div class="boletin-tabla-wrapper">
 
-<% }) %>
+          <table class="table boletin-tabla">
 
-</tbody>
+            <thead>
+              <tr>
+                <th>Materia</th>
+                <th>1.º Trim.</th>
+                <th>2.º Trim.</th>
+                <th>3.º Trim.</th>
+                <th>Promedio final</th>
+              </tr>
+            </thead>
 
-</table>
+            <tbody>
 
-<hr>
+              <% a.materias.forEach(m => { %>
 
-<% }) %>
+                <tr>
+
+                  <td>
+                    <%= m.materia %>
+                  </td>
+
+                  <td>
+                    <% if (m.t1 !== null && m.t1 !== undefined) { %>
+                      <% if (Number(m.t1) < 6) { %>
+                        <span class="nota-ep">EP</span>
+                      <% } else { %>
+                        <%= Number(m.t1).toFixed(2) %>
+                      <% } %>
+                    <% } else { %>
+                      -
+                    <% } %>
+                  </td>
+
+                  <td>
+                    <% if (m.t2 !== null && m.t2 !== undefined) { %>
+                      <% if (Number(m.t2) < 6) { %>
+                        <span class="nota-ep">EP</span>
+                      <% } else { %>
+                        <%= Number(m.t2).toFixed(2) %>
+                      <% } %>
+                    <% } else { %>
+                      -
+                    <% } %>
+                  </td>
+
+                  <td>
+                    <% if (m.t3 !== null && m.t3 !== undefined) { %>
+                      <% if (Number(m.t3) < 6) { %>
+                        <span class="nota-ep">EP</span>
+                      <% } else { %>
+                        <%= Number(m.t3).toFixed(2) %>
+                      <% } %>
+                    <% } else { %>
+                      -
+                    <% } %>
+                  </td>
+
+                  <td>
+                    <% if (m.estado === 'EP') { %>
+
+                      <span class="nota-final-ep">
+                        EP
+                      </span>
+
+                    <% } else if (m.nota_final !== null && m.nota_final !== undefined) { %>
+
+                      <span class="nota-final">
+                        <%= Number(m.nota_final).toFixed(2) %>
+                      </span>
+
+                    <% } else { %>
+
+                      -
+
+                    <% } %>
+                  </td>
+
+                </tr>
+
+              <% }) %>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  <% }) %>
 
 <% } %>

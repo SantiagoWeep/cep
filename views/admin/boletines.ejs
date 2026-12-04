@@ -1,12 +1,231 @@
-<% 
-  let currentAlumno = null;
-  let currentCurso = null;
-%>
 
+<style>
+  .boletines-page {
+    width: 100%;
+  }
 
-<div id="boletines-container">
-  <%- include('../parciales/boletinesList', { alumnos }) %>
+  .boletines-page-header {
+    margin-bottom: 25px;
+  }
+
+  .boletines-page-header h1 {
+    color: #263445;
+    font-size: 1.65rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .boletines-page-header p {
+    color: #748091;
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .boletin-card {
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(25, 40, 60, 0.055);
+  }
+
+  .boletin-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 17px 20px;
+    background: #f1f4f8;
+    border-bottom: 1px solid #e1e6ed;
+  }
+
+  .boletin-alumno-info {
+    min-width: 0;
+  }
+
+  .boletin-alumno-info h2 {
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: #263445;
+    margin: 0 0 5px;
+  }
+
+  .boletin-alumno-info p {
+    color: #687587;
+    font-size: 0.88rem;
+    margin: 0;
+  }
+
+  .boletin-alumno-info i {
+    margin-right: 5px;
+  }
+
+  .btn-imprimir-boletin {
+    white-space: nowrap;
+    border-radius: 7px;
+    padding: 8px 13px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .boletin-card-body {
+    padding: 18px 20px;
+  }
+
+  .boletin-subtitulo {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #566477;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .boletin-tabla-wrapper {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .boletin-tabla {
+    width: 100%;
+    min-width: 520px;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .boletin-tabla thead th {
+    background: #34465b;
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 12px 13px;
+    text-align: center;
+    border: none;
+    white-space: nowrap;
+  }
+
+  .boletin-tabla thead th:first-child {
+    text-align: left;
+    border-top-left-radius: 7px;
+  }
+
+  .boletin-tabla thead th:last-child {
+    border-top-right-radius: 7px;
+  }
+
+  .boletin-tabla tbody td {
+    padding: 11px 13px;
+    font-size: 0.9rem;
+    text-align: center;
+    color: #394657;
+    border-bottom: 1px solid #e9edf2;
+    vertical-align: middle;
+  }
+
+  .boletin-tabla tbody tr:nth-child(odd) {
+    background: #fff;
+  }
+
+  .boletin-tabla tbody tr:nth-child(even) {
+    background: #f3f5f8;
+  }
+
+  .boletin-tabla tbody tr:hover {
+    background: #eaf1f8;
+  }
+
+  .boletin-tabla tbody td:first-child {
+    text-align: left;
+    font-weight: 600;
+    color: #34465b;
+  }
+
+  .nota-ep {
+    display: inline-block;
+    color: #c62828;
+    background: #fdeaea;
+    font-size: 0.77rem;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 5px;
+    letter-spacing: 0.3px;
+  }
+
+  .nota-final {
+    font-weight: 700;
+    color: #263f5c;
+  }
+
+  .nota-final-ep {
+    display: inline-block;
+    color: #b42318;
+    background: #fde8e7;
+    font-size: 0.8rem;
+    font-weight: 800;
+    padding: 5px 11px;
+    border-radius: 5px;
+  }
+
+  .boletines-vacio {
+    padding: 35px 20px;
+    text-align: center;
+    background: #fff;
+    border: 1px dashed #cbd4df;
+    border-radius: 10px;
+    color: #718096;
+  }
+
+  .boletines-vacio i {
+    display: block;
+    font-size: 2rem;
+    margin-bottom: 10px;
+  }
+
+  @media (max-width: 576px) {
+    .boletines-page-header h1 {
+      font-size: 1.3rem;
+    }
+
+    .boletin-card-header {
+      align-items: flex-start;
+      padding: 14px;
+      gap: 10px;
+    }
+
+    .boletin-alumno-info h2 {
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+
+    .boletin-alumno-info p {
+      font-size: 0.8rem;
+    }
+
+    .btn-imprimir-boletin {
+      padding: 7px 9px;
+      font-size: 0.78rem;
+    }
+
+    .boletin-card-body {
+      padding: 13px;
+    }
+
+    .boletin-tabla thead th,
+    .boletin-tabla tbody td {
+      padding: 9px 10px;
+      font-size: 0.78rem;
+    }
+  }
+</style>
+
+<div class="boletines-page">
+
+  <div id="boletines-container">
+    <%- include('../parciales/boletinesList', { alumnos }) %>
+  </div>
+
 </div>
-
 
 <script src="/js/adminBoletines.js"></script>
